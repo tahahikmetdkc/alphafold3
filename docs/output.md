@@ -20,16 +20,18 @@ The following structure is used within the output directory:
     `seed-<seed value>_sample-<sample number>`. Each of these directories
     contains a confidence JSON, summary confidence JSON, and the mmCIF with the
     predicted structure.
-*   Distogram for each seed: `seed-<seed value>_distogram/distogram.npz`. The
-    Numpy zip file contains a single key: `distogram`. The distogram can be
+*   Distogram for each seed:
+    `seed-<seed value>_distogram/<job_name>_seed-<seed value>_distogram.npz`.
+    The Numpy zip file contains a single key: `distogram`. The distogram can be
     large, its shape is `(num_tokens, num_tokens, 64)` and dtype `np.float16`
     (almost 3 GiB for a 5,000-token input). Only saved if AlphaFold 3 is run
     with `--save_distogram=true`.
-*   Embeddings for each seed: `seed-<seed value>_embeddings/embeddings.npz`. The
-    Numpy zip file contains 2 keys: `single_embeddings` and `pair_embeddings`.
-    The embeddings can be large, their shapes are `(num_tokens, 384)` for
-    `single_embeddings`, and `(num_tokens, num_tokens, 128)` for
-    `pair_embeddings`. Their dtype is `np.float16` (almost 6 GiB for a
+*   Embeddings for each seed:
+    `seed-<seed value>_embeddings/<job_name>_seed-<seed value>_embeddings.npz`.
+    The Numpy zip file contains 2 keys: `single_embeddings` and
+    `pair_embeddings`. The embeddings can be large, their shapes are
+    `(num_tokens, 384)` for `single_embeddings`, and
+    `(num_tokens, num_tokens, 128)` for `pair_embeddings`. Their dtype is `np.float16` (almost 6 GiB for a
     5,000-token input). Only saved if AlphaFold 3 is run with
     `--save_embeddings=true`.
 *   Top-ranking prediction mmCIF: `<job_name>_model.cif`. This file contains the
@@ -41,12 +43,12 @@ The following structure is used within the output directory:
     `<job_name>_summary_confidences.json`.
 *   Job input JSON file with the MSA and template data added by the data
     pipeline: `<job_name>_data.json`.
-*   Ranking scores for all predictions: `ranking_scores.csv`. The prediction
-    with highest ranking is the one included in the root directory.
+*   Ranking scores for all predictions: `<job_name>_ranking_scores.csv`. The
+    prediction with highest ranking is the one included in the root directory.
 *   Output terms of use: `TERMS_OF_USE.md`.
 
 Below is an example AlphaFold 3 output directory listing for a job called "Hello
-Fold", that has been ran with 1 seed and 5 samples:
+Fold", that has been run with 1 seed and 5 samples:
 
 ```txt
 hello_fold/
@@ -229,7 +231,7 @@ You can use for instance the following Python code to load the embeddings:
 ```py
 import numpy as np
 
-with open('embeddings.npz', 'rb') as f:
+with open('hello_fold_seed-1234_embeddings.npz', 'rb') as f:
   embeddings = np.load(f)
   single_embeddings = embeddings['single_embeddings']
   pair_embeddings = embeddings['pair_embeddings']

@@ -144,9 +144,10 @@ The fields specify the following:
 *   `name: str`: The name of the job. A sanitised version of this name is used
     for naming the output files.
 *   `modelSeeds: list[int]`: A list of integer random seeds. The pipeline and
-    the model will be invoked with each of the seeds in the list. I.e. if you
-    provide *n* random seeds, you will get *n* predicted structures, each with
-    the respective random seed. You must provide at least one random seed.
+    the model will be invoked with each of the seeds in the list. For each seed,
+    the model generates `--num_diffusion_samples` predicted structures (5 by
+    default), i.e. if you provide *n* random seeds, you will get 5 × *n*
+    predicted structures by default. You must provide at least one random seed.
 *   `sequences: list[Protein | RNA | DNA | Ligand]`: A list of sequence
     dictionaries, each defining a molecular entity, see below.
 *   `bondedAtomPairs: list[Bond]`: An optional list of covalently bonded atoms.
@@ -229,7 +230,7 @@ The fields specify the following:
     CCD code and 1-based residue position. In the example above, we see that the
     first residue won't be a proline (`P`) but instead `HY3`.
 *   `description: str`: An optional textual description of this chain. This
-    field will is only used in the JSON format and serves as a comment
+    field is only used in the JSON format and serves as a comment
     describing this chain.
 *   `unpairedMsa: str`: An optional multiple sequence alignment for this chain.
     This is specified using the A3M format (equivalent to the FASTA format, but
@@ -281,7 +282,7 @@ The fields specify the following:
 *   `modifications: list[RnaModification]`: An optional list of modifications.
     Each modification is specified using its CCD code and 1-based base position.
 *   `description: str`: An optional textual description of this chain. This
-    field will is only used in the JSON format and serves as a comment
+    field is only used in the JSON format and serves as a comment
     describing this chain.
 *   `unpairedMsa: str`: An optional multiple sequence alignment for this chain.
     This is specified using the A3M format. See more details below.
@@ -320,7 +321,7 @@ The fields specify the following:
 *   `modifications: list[DnaModification]`: An optional list of modifications.
     Each modification is specified using its CCD code and 1-based base position.
 *   `description: str`: An optional textual description of this chain. This
-    field will is only used in the JSON format and serves as a comment
+    field is only used in the JSON format and serves as a comment
     describing this chain.
 
 ### Ligands
@@ -378,7 +379,7 @@ The fields specify the following:
 *   `smiles: str`: An optional string defining the ligand using a SMILES string.
     The SMILES string must be correctly JSON-escaped.
 *   `description: str`: An optional textual description of this chain. This
-    field will is only used in the JSON format and serves as a comment
+    field is only used in the JSON format and serves as a comment
     describing this ligand.
 
 Each ligand may be specified using CCD codes or SMILES but not both, i.e. for a
@@ -460,10 +461,10 @@ The following combinations are valid for a given protein chain:
 1.  Both `unpairedMsa` and `pairedMsa` fields are unset (or set explicitly to
     `null`), AlphaFold 3 will build both MSAs automatically. This is the
     recommended option.
-2.  The `unpairedMsa` is set to to a non-empty A3M string, `pairedMsa` set to an
+2.  The `unpairedMsa` is set to a non-empty A3M string, `pairedMsa` set to an
     empty string (`""`). AlphaFold 3 won't build MSA, will use the `unpairedMsa`
     as is and run `pairedMSA`-free.
-3.  The `pairedMsa` is set to to a non-empty A3M string, `unpairedMsa` set to an
+3.  The `pairedMsa` is set to a non-empty A3M string, `unpairedMsa` set to an
     empty string (`""`). AlphaFold 3 won't build MSA, will use the `pairedMsa`
     and run `unpairedMSA`-free. **This option is not recommended**, see
     [MSA Pairing](#msa-pairing) below.
@@ -589,13 +590,13 @@ The fields specify the following:
 *   `mmcif: str`: A string containing the single chain protein structural
     template in the mmCIF format.
 *   `mmcifPath: str`: An optional path to a file that contains the mmCIF with
-    the structural template instead of providing it inline using the `mmcifPath`
+    the structural template instead of providing it inline using the `mmcif`
     field. The path can be either absolute, or relative to the input JSON path.
     The file must be in the mmCIF format, and could be either plain text, or
     compressed using gzip, xz, or zstd.
-*   `queryIndices: list[int]`: O-based indices in the query sequence, defining
+*   `queryIndices: list[int]`: 0-based indices in the query sequence, defining
     the mapping from query residues to template residues.
-*   `templateIndices: list[int]`: O-based indices in the template sequence,
+*   `templateIndices: list[int]`: 0-based indices in the template sequence,
     specifying the mapping from query residues to template residues defined in
     the mmCIF file. Note that unresolved mmCIF residues must be taken into
     account when specifying template indices.
@@ -814,7 +815,7 @@ found in this way, all conformer coordinates are set to zero and the model will
 output `NaN` (`null` in the output JSON) confidences for the ligand.
 
 Note that sometimes conformer generation failures can be resolved by
-increasinging the number of RDKit conformer iterations using the
+increasing the number of RDKit conformer iterations using the
 `--conformer_max_iterations=...` flag.
 
 ### User-provided CCD Format

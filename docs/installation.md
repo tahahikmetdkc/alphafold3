@@ -255,7 +255,7 @@ uniref90_2022_05.fa
 ```
 
 Optionally, after the script finishes, you may want copy databases to an SSD.
-You can use theses two scripts:
+You can use these two scripts:
 
 *   `src/scripts/gcp_mount_ssd.sh [<SSD_MOUNT_PATH>]` Mounts and formats an
     unmounted GCP SSD drive to the specified path. It will skip the either step
